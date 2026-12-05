@@ -172,6 +172,24 @@ body{
   .calendar{margin-left:0; margin-right:0; padding:0; flex-wrap:wrap; justify-content:flex-start;}
   .header{padding-top:56px;}
 }
+
+/* 弹窗遮罩 */
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:100; display:flex; align-items:center; justify-content:center; padding:24px;}
+.overlay.hidden{display:none;}
+.modal{background:var(--card); border-radius:var(--radius); width:100%; max-width:400px; padding:28px 24px 24px; box-shadow:0 12px 40px rgba(0,0,0,.18); text-align:center;}
+.modal .modal-icon{width:48px; height:48px; border-radius:50%; background:var(--amber-light); color:var(--amber); display:flex; align-items:center; justify-content:center; font-size:22px; margin:0 auto 14px;}
+.modal h2{font-size:18px; font-weight:600; margin:0 0 14px;}
+.modal .modal-body{font-size:15px; line-height:1.9; color:var(--text); text-align:left; white-space:pre-line;}
+.modal .modal-btn{width:100%; height:48px; border:none; border-radius:48px; background:var(--blue); color:#fff; font-size:15px; font-weight:600; cursor:pointer; margin-top:20px;}
+.modal .modal-btn:active{background:var(--blue-deep);}
+.qr-img{width:210px; height:210px; margin:10px auto 4px; display:block; border-radius:12px;}
+.modal .qr-tip{font-size:13px; color:var(--muted); margin:8px 0 0;}
+.qr-link{display:inline-block; margin-top:14px; font-size:14px; color:var(--blue); text-decoration:underline; word-break:break-all;}
+
+/* 页尾复核按钮 */
+.review-bar{margin-top:28px; text-align:center;}
+.review-btn{display:inline-block; border:1px solid var(--blue); color:var(--blue); background:transparent; border-radius:48px; padding:12px 22px; font-size:14px; cursor:pointer; font-weight:500;}
+.review-btn:active{background:var(--blue-light);}
 </style>
 </head>
 <body>
@@ -236,6 +254,30 @@ body{
   </div>
 
   <div class="footer">本页面数据仅供参考 · 最终以公司核算为准</div>
+
+  <div class="review-bar">
+    <button class="review-btn" id="reviewBtn">统计不对？点击这里，提交信息，申请复核。</button>
+  </div>
+</div>
+
+<div class="overlay" id="noticeOverlay">
+  <div class="modal">
+    <div class="modal-icon">!</div>
+    <h2>通知</h2>
+    <div class="modal-body">各位司机大哥，杨毅因身体原因需请假一段时间。
+11月份工资先发趟工资的部分，剩余部分等恢复后统一核算发放。</div>
+    <button class="modal-btn" id="noticeClose">我知道了</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="qrOverlay">
+  <div class="modal">
+    <h2>申请复核</h2>
+    <img class="qr-img" src="data:image/png;base64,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" alt="复核二维码">
+    <p class="qr-tip">长按二维码识别，或点击下方链接打开</p>
+    <a class="qr-link" href="https://f.wps.cn/g/Pcf2U5jW" target="_blank">https://f.wps.cn/g/Pcf2U5jW</a>
+    <button class="modal-btn" id="qrClose">关闭</button>
+  </div>
 </div>
 
 <script>
@@ -474,9 +516,23 @@ function showErr(msg){
   err.classList.add('show');
 }
 
+
 document.getElementById('queryBtn').addEventListener('click', doQuery);
 document.getElementById('idnum').addEventListener('keydown', function(e){ if(e.key==='Enter') doQuery(); });
 document.getElementById('name').addEventListener('keydown', function(e){ if(e.key==='Enter') doQuery(); });
+
+document.getElementById('noticeClose').addEventListener('click', function(){
+  document.getElementById('noticeOverlay').classList.add('hidden');
+});
+document.getElementById('reviewBtn').addEventListener('click', function(){
+  document.getElementById('qrOverlay').classList.remove('hidden');
+});
+document.getElementById('qrClose').addEventListener('click', function(){
+  document.getElementById('qrOverlay').classList.add('hidden');
+});
+document.getElementById('qrOverlay').addEventListener('click', function(e){
+  if(e.target === this){ this.classList.add('hidden'); }
+});
 </script>
 </body>
 </html>
